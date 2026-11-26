@@ -100,7 +100,7 @@ PROTECTED (auth:sanctum):
   /logout, /me, /upload-foto, PUT /akun/password (limiter akun-password)
   /produksi (POST/GET/{id}GET/{id}PUT), /my-produksi
   /fsbs (POST/GET)  — POST menerima client_uuid + dibuat_pada
-  /my-fsbs, /approval/fsbs (grup Front+tanggal WITA), /rekonsiliasi
+  /my-fsbs, /approval/fsbs (grup Front+tanggal WITA), /rekonsiliasi (+ /rekonsiliasi/{id}/download)
   /safety-meeting (POST/GET/PUT ganti foto saja; TIDAK ada DELETE), /cuti, /cuti/hitung, /approval/cuti
   /peta, /peta/{id}/download
   /master/fronts, /master/personils, /master/user-pegawais
@@ -153,7 +153,7 @@ Lihat rekap lengkap di riwayat chat — semua modul ini SELESAI dan berfungsi. F
 
 **Riwayat status (9 Okt 2026):**
 - **A (Approval 2 Lapis, Fase 1–5): SELESAI & live di VPS.**
-- **B (Rekonsiliasi): SELESAI & live di VPS.** Total ORE kadar = rata-rata TERTIMBANG BCM (sudah dikonfirmasi user). Form admin input per MINGGU (header sekali + blok HGSO/LGSO/Waste), logika di `RekonsiliasiService`.
+- **B (Rekonsiliasi): DIUBAH TOTAL 26 Nov 2026 jadi arsip PDF (lihat catatan di bagian B di bawah); deskripsi lama angka/grafik di bawah SUDAH TIDAK BERLAKU.** (Riwayat lama:) Total ORE kadar = rata-rata TERTIMBANG BCM (sudah dikonfirmasi user). Form admin input per MINGGU (header sekali + blok HGSO/LGSO/Waste), logika di `RekonsiliasiService`.
 - **Safety Meeting (versi 1): SELESAI di Flutter** — foto + panel keterangan (logo Antam di `assets/images/antam_logo.png`), simpan ke galeri, menu HANYA di beranda Pengawas/WUH. Tanpa server.
 - **D (Arsip Safety Meeting): SUDAH DIKODING** (backend commit `d834dd2`, Flutter di repo mobile) — perlu `migrate` di VPS + build APK. **C (Cuti): backend + Filament SELESAI (logika di `CutiService`; endpoint `/cuti`, `/cuti/hitung`, `/approval/cuti`), Flutter SELESAI (menu Cuti Personil, Approval Cuti Pengawas Senior/WUH, polling notifikasi), ekspor PDF menunggu format user.** **E (Redesign menu + Ganti Password): SELESAI DIKODING** — Flutter: `lib/screens/app_shell.dart` (3 tab), `lib/app/home_controller.dart`, `lib/app/menu_config.dart` (TAMBAH MENU = tambah 1 entri di `daftarMenu`), `lib/theme/app_theme.dart`; beranda lama `home_screen`/`pengawas_home_screen` sudah dihapus. Backend: `PUT /akun/password` (`AkunService`, tanpa batas minimum, limiter `akun-password`).** Lihat bagian C, D, E di bawah.
 - Repo Flutter: `github.com/Hamdanhams/sigc2_mobile` (branch `main`).
@@ -195,7 +195,11 @@ Requirement awal & urutan pengerjaan yang disepakati:
 4. Fase 4: Flutter — halaman approval FSBS (list grup, detail, approve/tolak)
 5. Fase 5: Form plot FSBS tambah "Pilih Pengawas" + halaman revisi FSBS + riwayat status FSBS
 
-### B. Menu Rekonsiliasi (FITUR BARU 100%)
+### B. Menu Rekonsiliasi — SEKARANG ARSIP PDF (diubah 26 Nov 2026)
+
+**Berlaku saat ini:** seperti Section. Tabel `rekonsiliasi_dokumens` (`periode` mingguan|bulanan|triwulan, `judul` = nama file, `file_pdf` disk `local` folder `rekonsiliasi_pdf/`, `ukuran`), model `RekonsiliasiDokumen` (ukuran otomatis, ganti/hapus file otomatis), Filament "Rekonsiliasi (PDF)", API `GET /rekonsiliasi` (daftar datar, urut alami judul: W-2 sebelum W-10) + `GET /rekonsiliasi/{id}/download`. Flutter: `RekonsiliasiScreen` = dropdown Periode -> daftar PDF periode itu -> `PdfViewerScreen` (unduh sekali, offline setelahnya); `RekonsiliasiDokumenService`. Tabel angka lama (`rekonsiliasis`), `RekonsiliasiService`, histogram, dan Total ORE DIHAPUS (keputusan user). APK <= 1.4.2 memakai bentuk respons lama dan akan gagal memuat menu ini; butuh APK baru.
+
+**(Arsip, TIDAK berlaku) Rancangan lama angka + grafik — B1/B2/B3 di bawah hanya sejarah:**
 
 **B1. Backend — tabel & input admin**
 Tabel baru (nama belum ditentukan, sarankan `rekonsiliasis`), kolom:

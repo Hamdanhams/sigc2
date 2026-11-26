@@ -61,6 +61,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Rekonsiliasi (BM vs Real per minggu)
     Route::get('/rekonsiliasi', [RekonsiliasiController::class, 'index']);
+    Route::get('/rekonsiliasi/{id}/download', [RekonsiliasiController::class, 'download'])->name('api.rekonsiliasi.download');
 
     // Akun: ganti password sendiri (Personil & User Pegawai). Dibatasi agar password lama tidak bisa ditebak berulang.
     Route::put('/akun/password', [AkunController::class, 'gantiPassword'])->middleware('throttle:akun-password');
