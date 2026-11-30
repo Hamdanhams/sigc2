@@ -53,25 +53,15 @@ class ListSebaranFsbs extends ListRecords
                 ->modalDescription('Untuk setiap kombinasi Front + Titik Produksi, hanya 2 LEVEL elevasi terendah yang akan disisakan (semua baris pada level itu tetap disimpan). Sisanya akan DIHAPUS PERMANEN. Lanjutkan?')
                 ->modalSubmitActionLabel('Ya, Bersihkan')
                 ->action(function () {
-                    $deletedCount = DB::delete(<<<SQL
-                        DELETE t1 FROM sebaran_fsbs t1
-                        JOIN (
-                            SELECT id
-                            FROM (
-                                SELECT id, DENSE_RANK() OVER (
-                                    PARTITION BY inisial_front, titik_produksi
-                                    ORDER BY CAST(elevasi AS DECIMAL(10,2)) ASC
-                                ) AS rnk
-                                FROM sebaran_fsbs
-                            ) ranked
-                            WHERE rnk > 2
-                        ) t2 ON t1.id = t2.id
-                    SQL);
+                    $hasil = app(\App\Services\SebaranFsbsService::class)->sisakanDuaElevasiTerendah();
 
                     Notification::make()
-                        ->title($deletedCount > 0
-                            ? "$deletedCount baris data berhasil dihapus"
+                        ->title($hasil['dihapus'] > 0
+                            ? "{$hasil['dihapus']} baris data berhasil dihapus"
                             : 'Tidak ada data yang perlu dibersihkan')
+                        ->body($hasil['dilewati'] > 0
+                            ? "{$hasil['dilewati']} baris dilewati karena elevasinya bukan angka (kosong atau teks). Periksa dan perbaiki baris tersebut."
+                            : null)
                         ->success()
                         ->send();
                 }),
