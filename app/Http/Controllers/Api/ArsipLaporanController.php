@@ -14,54 +14,53 @@ class ArsipLaporanController extends Controller
     {
     }
 
-    private function user(Request $request)
+    private function periksaAkses(Request $request): void
     {
-        $user = $request->user();
-        abort_unless($this->arsip->bolehAkses($user), 403, 'Arsip Laporan hanya untuk Pengawas dan Work Unit Head');
-
-        return $user;
+        abort_unless($this->arsip->bolehAkses($request->user()), 403, 'Arsip Laporan hanya untuk Pengawas dan Work Unit Head');
     }
 
     public function produksi(Request $request)
     {
-        $user = $this->user($request);
+        $this->periksaAkses($request);
         $data = $request->validate(['bulan' => 'required|date_format:Y-m']);
 
-        return response()->json($this->arsip->daftarProduksi($user, $data['bulan']));
+        return response()->json($this->arsip->daftarProduksi($data['bulan']));
     }
 
     public function fsbs(Request $request)
     {
-        $user = $this->user($request);
+        $this->periksaAkses($request);
         $data = $request->validate(['bulan' => 'required|date_format:Y-m']);
 
-        return response()->json($this->arsip->daftarFsbs($user, $data['bulan']));
+        return response()->json($this->arsip->daftarFsbs($data['bulan']));
     }
 
     public function pdfProduksi(Request $request, int $id)
     {
-        $laporan = $this->arsip->laporanProduksi($this->user($request), id: $id);
+        $this->periksaAkses($request);
+        $laporan = $this->arsip->laporanProduksi(id: $id);
 
         return $this->kirimProduksi($laporan, "produksi_$id.pdf");
     }
 
     public function pdfProduksiHarian(Request $request, string $tanggal)
     {
-        $laporan = $this->arsip->laporanProduksi($this->user($request), tanggal: $tanggal);
+        $this->periksaAkses($request);
+        $laporan = $this->arsip->laporanProduksi(tanggal: $tanggal);
 
         return $this->kirimProduksi($laporan, "produksi_$tanggal.pdf");
     }
 
     public function pdfFsbs(Request $request)
     {
-        $user = $this->user($request);
+        $this->periksaAkses($request);
         $data = $request->validate([
             'front' => 'required|string|max:20',
             'tanggal' => 'required|date_format:Y-m-d',
         ]);
 
         abort_unless(
-            $this->arsip->bolehFsbs($user, $data['front'], $data['tanggal']),
+            $this->arsip->fsbsSiap($data['front'], $data['tanggal']),
             404,
             'Laporan tidak ditemukan atau belum disetujui seluruhnya'
         );

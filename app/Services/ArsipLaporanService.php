@@ -6,13 +6,12 @@ use App\Models\Fsbs;
 use App\Models\Produksi;
 use App\Models\UserPegawai;
 use Carbon\Carbon;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 /**
  * Arsip Laporan di aplikasi. Daftarnya memuat semua laporan beserta statusnya, tetapi PDF
  * hanya bisa dibuka untuk yang SUDAH disetujui.
- * Wewenang: Work Unit Head melihat semua, Pengawas hanya yang ditujukan kepadanya.
+ * Wewenang: Work Unit Head dan semua Pengawas melihat SEMUA laporan (tidak disaring per pengawas).
  */
 class ArsipLaporanService
 {
@@ -24,18 +23,12 @@ class ArsipLaporanService
         return $user instanceof UserPegawai && in_array($user->jabatan, ['pengawas', 'work_unit_head'], true);
     }
 
-    private function produksiMilik(UserPegawai $user): Builder
-    {
-        return Produksi::query()
-            ->when($user->jabatan !== 'work_unit_head', fn($q) => $q->where('user_pegawai_id', $user->id));
-    }
-
     /** @param string $bulan format Y-m */
-    public function daftarProduksi(UserPegawai $user, string $bulan): Collection
+    public function daftarProduksi(string $bulan): Collection
     {
         $awal = Carbon::createFromFormat('Y-m-d', "$bulan-01");
 
-        return $this->produksiMilik($user)
+        return Produksi::query()
             ->whereBetween('tanggal', [$awal->toDateString(), $awal->copy()->endOfMonth()->toDateString()])
             ->with('front:id,nama_front,inisial', 'pic1:id,nama')
             ->withSum('details as total_ritase', 'ritase')
@@ -55,10 +48,10 @@ class ArsipLaporanService
             ]);
     }
 
-    /** Laporan disetujui yang boleh dilihat user: satu laporan (id) atau semua pada satu tanggal. */
-    public function laporanProduksi(UserPegawai $user, ?int $id = null, ?string $tanggal = null): Collection
+    /** Laporan disetujui: satu laporan (id) atau semua pada satu tanggal. */
+    public function laporanProduksi(?int $id = null, ?string $tanggal = null): Collection
     {
-        return $this->produksiMilik($user)
+        return Produksi::query()
             ->where('status_approval', 'disetujui')
             ->when($id !== null, fn($q) => $q->whereKey($id))
             ->when($tanggal !== null, fn($q) => $q->where('tanggal', $tanggal))
@@ -72,7 +65,7 @@ class ArsipLaporanService
      * Grup Front + tanggal. `disetujui` hanya true bila SEMUA plotnya disetujui (aturan sama
      * dengan ekspor admin); selain itu `keterangan` merinci plot yang belum selesai.
      */
-    public function daftarFsbs(UserPegawai $user, string $bulan): Collection
+    public function daftarFsbs(string $bulan): Collection
     {
         $awal = Carbon::createFromFormat('Y-m-d', "$bulan-01");
 
@@ -84,10 +77,6 @@ class ArsipLaporanService
             ->selectRaw("SUM(status_approval = 'menunggu_wuh') as n_menunggu_wuh")
             ->selectRaw("SUM(status_approval = 'ditolak') as n_ditolak")
             ->groupByRaw('front, ' . self::TANGGAL_WITA)
-            ->when(
-                $user->jabatan !== 'work_unit_head',
-                fn($q) => $q->havingRaw('SUM(user_pegawai_id <=> ?) > 0', [$user->id])
-            )
             ->orderByDesc('tanggal')
             ->orderBy('front')
             ->get()
@@ -108,10 +97,10 @@ class ArsipLaporanService
             });
     }
 
-    /** True bila grup Front + tanggal boleh dilihat user dan seluruhnya sudah disetujui. */
-    public function bolehFsbs(UserPegawai $user, string $front, string $tanggal): bool
+    /** True bila grup Front + tanggal ada dan seluruh plotnya sudah disetujui. */
+    public function fsbsSiap(string $front, string $tanggal): bool
     {
-        return $this->daftarFsbs($user, substr($tanggal, 0, 7))
+        return $this->daftarFsbs(substr($tanggal, 0, 7))
             ->contains(fn($g) => $g['front'] === $front && $g['tanggal'] === $tanggal && $g['disetujui']);
     }
 
