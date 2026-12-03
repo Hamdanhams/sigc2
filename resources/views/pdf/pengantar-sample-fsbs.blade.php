@@ -19,12 +19,19 @@
             margin-top: 8px; padding: 3px 8px; border: 1px solid #1E3A5F; color: #1E3A5F;
             font-size: 7.5px; font-weight: bold; text-align: center;
         }
+
+        /* Baris dirapatkan bertahap bila plotnya banyak, agar tetap 1 lembar. */
+        .p1 .data td, .p1 .data th { padding: 1px 3px; }
+        .p2 .data td, .p2 .data th { padding: 0 3px; line-height: 1; font-size: 8px; }
+        .p3 .data td, .p3 .data th { padding: 0 2px; line-height: .85; font-size: 6.5px; }
+        .p3 .ttd-img { height: 30px; }
+        .p2 .data th, .p3 .data th { padding: 1px 2px 3px; }
     </style>
 </head>
 <body>
 
 @foreach ($halaman as $sisi)
-<div class="page">
+<div class="page p{{ $padat[$loop->index] ?? 0 }}">
     <table style="width: 100%;">
         <tr>
             @foreach ($sisi as $data)
@@ -66,7 +73,7 @@
                     </tr>
                 </table>
 
-                <table style="width: 100%; margin-top: 4px;">
+                <table class="data" style="width: 100%; margin-top: 4px;">
                     <thead>
                         <tr>
                             <th style="width: 6%;">NO</th>

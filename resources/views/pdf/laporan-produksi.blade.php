@@ -23,12 +23,23 @@
             margin-top: 10px; padding: 4px 8px; border: 1px solid #1E3A5F; color: #1E3A5F;
             font-size: 8px; font-weight: bold; text-align: center; letter-spacing: .2px;
         }
+
+        /* Baris dirapatkan bertahap bila datanya banyak, agar satu laporan tetap 1 lembar. */
+        .p1 .bordered td, .p1 .bordered th { padding: 1.5px 4px; }
+        .p2 { font-size: 9px; }
+        .p2 .bordered td, .p2 .bordered th { padding: 0 3px; line-height: 1; }
+        .p2 .ttd-img { height: 40px; }
+        .p3 { font-size: 7.5px; }
+        .p3 .bordered td, .p3 .bordered th { padding: 0 3px; line-height: .85; }
+        .p3 .info-table td { padding: 1px 4px; }
+        .p3 .ttd-img { height: 32px; }
+        .p2 .bordered th, .p3 .bordered th { padding: 1px 3px 3px; }
     </style>
 </head>
 <body>
 
 @foreach ($laporanData as $item)
-<div class="page">
+<div class="page p{{ $item['padat'] ?? 0 }}">
 
     <table class="header-table">
         <tr>

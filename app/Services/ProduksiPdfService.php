@@ -61,6 +61,11 @@ class ProduksiPdfService
                 'workUnitHead' => $head,
                 'headTtd' => $this->getTtdBase64($head?->ttd),
                 'details' => $details,
+                // Keterangan panjang (kolom gabungan, +- 55 huruf per baris) ikut menentukan tinggi tabel.
+                'padat' => PdfKepadatan::tingkat(
+                    max(count($details), (int) ceil(mb_strlen((string) $produksi->keterangan) / 55)),
+                    PdfKepadatan::PRODUKSI
+                ),
                 'totalRitase' => $totalRitase,
                 'jamKerja' => JamKerjaShift::teksUntukShift((string) $produksi->shift),
                 'picTtd' => $this->getTtdBase64($produksi->pic1?->ttd),

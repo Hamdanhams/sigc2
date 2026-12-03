@@ -63,9 +63,19 @@ class FsbsPdfService
             }
             $halaman[] = $sisi;
         }
+        // Satu halaman memuat 2 tanggal: yang plotnya terbanyak menentukan kerapatan halaman itu.
+        // Keterangan yang melipat (+- 28 huruf per baris) menambah kira-kira 0,6 tinggi baris.
+        $padat = array_map(fn(array $sisi) => PdfKepadatan::tingkat(
+            max(array_map(fn(array $data) => $data['records']->sum(
+                fn($r) => 1 + 0.6 * max(0, (int) ceil(mb_strlen((string) $r->keterangan) / 28) - 1)
+            ), $sisi)),
+            PdfKepadatan::FSBS
+        ), $halaman);
+
         $logoBase64 = $this->getLogoBase64();
         $pdf = Pdf::loadView('pdf.pengantar-sample-fsbs', [
             'halaman' => $halaman,
+            'padat' => $padat,
             'userPegawai' => $userPegawai,
             'userPegawaiTtd' => $userPegawaiTtd,
             'logoBase64' => $logoBase64,
