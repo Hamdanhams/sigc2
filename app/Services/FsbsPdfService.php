@@ -54,7 +54,7 @@ class FsbsPdfService
 
                 $sisi[] = [
                     'tanggal' => $tanggal,
-                    'hari' => Carbon::parse($tanggal)->translatedFormat('l'),
+                    'hari' => Carbon::parse($tanggal)->locale('id')->translatedFormat('l'),
                     'lokasi' => $front->lokasi ?? '-',
                     'records' => $records,
                     'personilNama' => $personilPertama?->nama,

@@ -30,7 +30,7 @@ class ArsipLaporanService
 
         return Produksi::query()
             ->whereBetween('tanggal', [$awal->toDateString(), $awal->copy()->endOfMonth()->toDateString()])
-            ->with('front:id,nama_front,inisial', 'pic1:id,nama')
+            ->with('front:id,nama_front,inisial', 'pic1:id,nama', 'userPegawai:id,nama')
             ->withSum('details as total_ritase', 'ritase')
             ->orderByDesc('tanggal')
             ->orderBy('shift')
@@ -44,6 +44,7 @@ class ArsipLaporanService
                 'front' => $p->front->inisial ?? $p->front->nama_front ?? '-',
                 'fleet' => $p->fleet,
                 'pic' => $p->pic1->nama ?? '-',
+                'pengawas' => $p->userPegawai->nama ?? null,
                 'total_ritase' => (float) ($p->total_ritase ?? 0),
             ]);
     }
@@ -69,20 +70,30 @@ class ArsipLaporanService
     {
         $awal = Carbon::createFromFormat('Y-m-d', "$bulan-01");
 
-        return Fsbs::query()
+        $grup = Fsbs::query()
             ->tanggalWita($awal->toDateString(), $awal->copy()->endOfMonth()->toDateString())
             ->whereNotNull('front')
             ->selectRaw('front, ' . self::TANGGAL_WITA . ' as tanggal, COUNT(*) as jumlah')
             ->selectRaw("SUM(status_approval = 'menunggu') as n_menunggu")
             ->selectRaw("SUM(status_approval = 'menunggu_wuh') as n_menunggu_wuh")
             ->selectRaw("SUM(status_approval = 'ditolak') as n_ditolak")
+            ->selectRaw("GROUP_CONCAT(DISTINCT IF(status_approval = 'menunggu', user_pegawai_id, NULL)) as id_ditunggu")
             ->groupByRaw('front, ' . self::TANGGAL_WITA)
             ->orderByDesc('tanggal')
             ->orderBy('front')
-            ->get()
-            ->map(function ($g) {
+            ->get();
+
+        $namaPengawas = UserPegawai::pluck('nama', 'id');
+
+        return $grup->map(function ($g) use ($namaPengawas) {
+                // Bisa lebih dari satu pengawas bila plot satu Front + tanggal ditujukan ke orang berbeda.
+                $ditunggu = collect(explode(',', (string) $g->id_ditunggu))
+                    ->map(fn($id) => $namaPengawas[(int) $id] ?? null)
+                    ->filter()
+                    ->implode(', ');
+
                 $belum = array_filter([
-                    'Menunggu Pengawas' => (int) $g->n_menunggu,
+                    'Menunggu Pengawas' . ($ditunggu !== '' ? " ($ditunggu)" : '') => (int) $g->n_menunggu,
                     'Menunggu WUH' => (int) $g->n_menunggu_wuh,
                     'Ditolak' => (int) $g->n_ditolak,
                 ]);

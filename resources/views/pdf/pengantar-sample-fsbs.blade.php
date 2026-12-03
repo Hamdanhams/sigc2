@@ -111,7 +111,7 @@
                             NPP : {{ $userPegawai->npp ?? '.....' }}
                         </td>
                         <td class="no-border" style="width: 50%;">
-                            Pomalaa, {{ \Carbon\Carbon::parse($data['tanggal'])->translatedFormat('d F Y') }}<br>
+                            Pomalaa, {{ \Carbon\Carbon::parse($data['tanggal'])->locale('id')->translatedFormat('d F Y') }}<br>
                             Pengawas,<br>
                             GRADE CONTROL
                             <br><br>

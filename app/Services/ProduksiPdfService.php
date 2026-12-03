@@ -75,7 +75,6 @@ class ProduksiPdfService
 
         $pdf = Pdf::loadView('pdf.laporan-produksi', [
             'laporanData' => $laporanData,
-            'tanggalCetak' => now('Asia/Makassar')->locale('id')->translatedFormat('d F Y'),
             'capDokumen' => CapDokumenService::teks(),
         ])->setPaper('a4', 'landscape');
 

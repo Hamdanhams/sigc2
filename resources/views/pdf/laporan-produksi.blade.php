@@ -131,7 +131,7 @@
 
     <br>
 
-    <div style="text-align: right;">Pomalaa, {{ $tanggalCetak }}</div>
+    <div style="text-align: right;">Pomalaa, {{ \Carbon\Carbon::parse($item['produksi']->tanggal)->locale('id')->translatedFormat('d F Y') }}</div>
 
     <br><br>
 
