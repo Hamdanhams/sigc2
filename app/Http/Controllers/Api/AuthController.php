@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use App\Models\UserPegawai;
+use App\Services\TamuService;
 
 class AuthController extends Controller
 {
@@ -38,6 +39,16 @@ class AuthController extends Controller
                 'inisial' => $personil->inisial,
             ],
         ]);
+    }
+
+    /** Masuk tanpa akun, hanya melihat. Bisa dimatikan lewat TAMU_AKTIF=false. */
+    public function loginTamu(TamuService $tamu)
+    {
+        if (!$tamu->aktif()) {
+            return response()->json(['message' => 'Akses Tamu sedang dinonaktifkan'], 403);
+        }
+
+        return response()->json(['token' => $tamu->buatToken()]);
     }
 
     public function logout(Request $request)

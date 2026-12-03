@@ -65,6 +65,12 @@ Dokumen ini dibaca otomatis oleh Claude Code di setiap sesi. Berisi arsitektur, 
 - Tanda tangan WUH pada PDF Produksi = `produksis.disetujui_wuh_oleh` (dicatat saat WUH approve). Data lama: dipakai hanya bila akun WUH cuma satu, selain itu kosong. Ekspor admin tetap memilih penanda tangan manual. PDF FSBS tidak punya kolom WUH.
 - Flutter: menu "Arsip Laporan" (`ArsipLaporanScreen`), PDF disimpan per akun untuk offline, tombol Bagikan (`share_plus`).
 
+### Masuk sebagai Tamu (2026-12 — hanya melihat, untuk atasan)
+- Tanpa password (keputusan user, risikonya sudah disampaikan): `POST /login-tamu` publik memberi token milik satu baris `tamus`. Saklar `TAMU_AKTIF=false` di .env (+ `optimize`) menolak login baru DAN token lama; file yang sudah diunduh tetap ada di HP.
+- Middleware `BatasiTamu` + daftar putih `TamuService::BOLEH_DIBACA` (GET saja). Rute baru tertutup untuk Tamu sampai ditambahkan ke daftar itu.
+- Keputusan user: Tamu melihat semua Front: Peta (polos, TANPA pin plot FSBS/Ni dan tanpa plot), Peta Block Model, Section, Rekonsiliasi, Arsip Laporan (tanpa tombol Bagikan), Komparator, GeoLens. TIDAK melihat Prediksi GC.
+- Flutter: `UserRole.tamu`. Setiap fitur baru: pastikan tidak muncul untuk Tamu (cek `!isPersonil`, yang juga mencakup Tamu).
+
 ### Modul Prediksi GC (2026-12 — kesesuaian prediksi tim GC per bulan)
 - Tabel `prediksi_gcs` (`personil_id`, `bulan` = tanggal 1, `jumlah_data`, `jumlah_sesuai`; unik per personil+bulan). "Tidak sesuai" = data − sesuai (dihitung, tidak disimpan); persentase = sesuai ÷ data. Logika di `PrediksiGcService`; Filament "Prediksi GC".
 - API `GET /prediksi-gc?bulan=Y-m`: Personil hanya miliknya, Pengawas & WUH semua (persentase tertinggi di atas), Pengawas Senior 403 (keputusan user).

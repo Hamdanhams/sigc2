@@ -28,12 +28,14 @@ use App\Http\Controllers\Api\PermintaanController;
 // ================= PUBLIC (tanpa login) =================
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/login-pengawas', [AuthController::class, 'loginPengawas']);
+Route::post('/login-tamu', [AuthController::class, 'loginTamu'])->middleware('throttle:20,1');
 Route::get('/login-slides', [LoginSlideController::class, 'index'])->middleware('throttle:60,1');
 // Loop: sampel referensi (publik, supaya bisa dipakai dari layar login tanpa akun)
 Route::get('/loop/sampel', [\App\Http\Controllers\Api\LoopController::class, 'sampel'])->middleware('throttle:30,1');
 
 // ================= PROTECTED (wajib login) =================
-Route::middleware('auth:sanctum')->group(function () {
+// BatasiTamu: akun Tamu hanya boleh membaca daftar di TamuService.
+Route::middleware(['auth:sanctum', \App\Http\Middleware\BatasiTamu::class])->group(function () {
 
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', function (Request $request) {

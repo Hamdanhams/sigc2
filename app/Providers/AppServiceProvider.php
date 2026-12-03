@@ -37,7 +37,11 @@ class AppServiceProvider extends ServiceProvider
         // sehingga rute error 500.
         RateLimiter::for('api-akun', function (Request $request) {
             $user = $request->user();
-            $kunci = $user ? class_basename($user) . ':' . $user->getKey() : $request->ip();
+            $kunci = match (true) {
+                $user instanceof \App\Models\Tamu => 'Tamu:' . $user->currentAccessToken()->id,
+                $user !== null => class_basename($user) . ':' . $user->getKey(),
+                default => $request->ip(),
+            };
 
             return Limit::perMinute(120)->by($kunci);
         });

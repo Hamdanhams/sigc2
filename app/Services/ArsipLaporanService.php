@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Fsbs;
 use App\Models\Produksi;
+use App\Models\Tamu;
 use App\Models\UserPegawai;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
@@ -11,7 +12,7 @@ use Illuminate\Support\Collection;
 /**
  * Arsip Laporan di aplikasi. Daftarnya memuat semua laporan beserta statusnya, tetapi PDF
  * hanya bisa dibuka untuk yang SUDAH disetujui.
- * Wewenang: Work Unit Head dan semua Pengawas melihat SEMUA laporan (tidak disaring per pengawas).
+ * Wewenang: Work Unit Head, semua Pengawas, dan Tamu melihat SEMUA laporan (tidak disaring per pengawas).
  */
 class ArsipLaporanService
 {
@@ -20,7 +21,8 @@ class ArsipLaporanService
 
     public function bolehAkses(mixed $user): bool
     {
-        return $user instanceof UserPegawai && in_array($user->jabatan, ['pengawas', 'work_unit_head'], true);
+        return $user instanceof Tamu
+            || ($user instanceof UserPegawai && in_array($user->jabatan, ['pengawas', 'work_unit_head'], true));
     }
 
     /** @param string $bulan format Y-m */
