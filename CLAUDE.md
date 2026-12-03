@@ -65,6 +65,11 @@ Dokumen ini dibaca otomatis oleh Claude Code di setiap sesi. Berisi arsitektur, 
 - Tanda tangan WUH pada PDF Produksi = `produksis.disetujui_wuh_oleh` (dicatat saat WUH approve). Data lama: dipakai hanya bila akun WUH cuma satu, selain itu kosong. Ekspor admin tetap memilih penanda tangan manual. PDF FSBS tidak punya kolom WUH.
 - Flutter: menu "Arsip Laporan" (`ArsipLaporanScreen`), PDF disimpan per akun untuk offline, tombol Bagikan (`share_plus`).
 
+### Modul Prediksi GC (2026-12 — kesesuaian prediksi tim GC per bulan)
+- Tabel `prediksi_gcs` (`personil_id`, `bulan` = tanggal 1, `jumlah_data`, `jumlah_sesuai`; unik per personil+bulan). "Tidak sesuai" = data − sesuai (dihitung, tidak disimpan); persentase = sesuai ÷ data. Logika di `PrediksiGcService`; Filament "Prediksi GC".
+- API `GET /prediksi-gc?bulan=Y-m`: Personil hanya miliknya, Pengawas & WUH semua (persentase tertinggi di atas), Pengawas Senior 403 (keputusan user).
+- Flutter: menu "Prediksi GC" (`PrediksiGcScreen`); beranda Personil menampilkan bar persentase BULAN LALU di header, disembunyikan bila belum ada data.
+
 ### Modul Loop (BARU, 2026-11 — scanner kemiripan material; nama fitur "Loop")
 - **Tujuan:** pengguna memotret material → aplikasi menampilkan 2–3 SAMPEL REFERENSI termirip (kode, zona, warna, ukuran, komposisi, keterangan, kadar). HANYA referensi, BUKAN hasil lab; label peringatan wajib tetap ada. Foto referensi TIDAK ditampilkan.
 - **Hasil uji (149 sampel, 1 foto/sampel, DINOv2-small, leave-one-out):** zona benar di tebakan termirip ±51% (37% bila Front yang sama dikecualikan), benar di antara 3 termirip ±71–78%; Fe & MgO jauh lebih baik dari tebakan rata-rata, **Ni TIDAK lebih baik dari tebakan buta** (jangan klaim Ni bisa diprediksi dari foto). Kemiripan ≥0,90 → zona benar 78%; 0,70–0,90 → ±45%. Label di app: ≥0,90 Sangat mirip, ≥0,80 Mirip, ≥0,70 Cukup mirip, <0,70 tidak ditampilkan (`TingkatMirip`).

@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\PetaBlockModelController;
 use App\Http\Controllers\Api\SectionDokumenController;
 use App\Http\Controllers\Api\ApprovalController;
 use App\Http\Controllers\Api\ArsipLaporanController;
+use App\Http\Controllers\Api\PrediksiGcController;
 use App\Http\Controllers\Api\FsbsApprovalController;
 use App\Http\Controllers\Api\MyFsbsController;
 use App\Http\Controllers\Api\RekonsiliasiController;
@@ -59,6 +60,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/my-fsbs', [MyFsbsController::class, 'index']);
     Route::get('/my-fsbs/plots', [MyFsbsController::class, 'plots']);
     Route::put('/my-fsbs/revisi', [MyFsbsController::class, 'revise']);
+
+    // Kesesuaian prediksi GC per bulan (Personil: miliknya; Pengawas & WUH: semua)
+    Route::get('/prediksi-gc', [PrediksiGcController::class, 'index']);
 
     // Rekonsiliasi (BM vs Real per minggu)
     Route::get('/rekonsiliasi', [RekonsiliasiController::class, 'index']);
