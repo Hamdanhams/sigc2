@@ -60,6 +60,11 @@ Dokumen ini dibaca otomatis oleh Claude Code di setiap sesi. Berisi arsitektur, 
 ### Modul Section (BARU, 2026-11 — PDF per Front)
 - **`section_dokumens`** — `front_id`, `judul`, `file_pdf` (disk `local`, folder `section_pdf/`, maks 50 MB), `ukuran`. Model hapus/ganti file otomatis. API (di dalam `auth:sanctum`): `GET /section`, `GET /section/{id}/download`. Filament "Section (PDF)". Flutter: menu Section (grup Peta & Data) → pilih Front → daftar PDF → unduh ke HP (`section_pdf/{id}.pdf`, versi dari `updated_at`) → dibuka di `PdfViewerScreen` (paket `pdfrx`, tanpa aplikasi PDF luar), bisa offline setelah diunduh.
 
+### Modul Arsip Laporan (2026-12 — PDF Produksi & FSBS di aplikasi)
+- Hanya laporan **disetujui**. Akses: Work Unit Head semua, Pengawas hanya yang ditujukan kepadanya; Personil & Pengawas Senior 403. Logika di `ArsipLaporanService`; API `GET /arsip/produksi?bulan=`, `/arsip/produksi/{id}/pdf`, `/arsip/produksi/tanggal/{tanggal}/pdf`, `/arsip/fsbs?bulan=`, `/arsip/fsbs/pdf?front=&tanggal=` (grup FSBS tampil hanya bila SEMUA plot Front+tanggal WITA disetujui).
+- Tanda tangan WUH pada PDF Produksi = `produksis.disetujui_wuh_oleh` (dicatat saat WUH approve). Data lama: dipakai hanya bila akun WUH cuma satu, selain itu kosong. Ekspor admin tetap memilih penanda tangan manual. PDF FSBS tidak punya kolom WUH.
+- Flutter: menu "Arsip Laporan" (`ArsipLaporanScreen`), PDF disimpan per akun untuk offline, tombol Bagikan (`share_plus`).
+
 ### Modul Loop (BARU, 2026-11 — scanner kemiripan material; nama fitur "Loop")
 - **Tujuan:** pengguna memotret material → aplikasi menampilkan 2–3 SAMPEL REFERENSI termirip (kode, zona, warna, ukuran, komposisi, keterangan, kadar). HANYA referensi, BUKAN hasil lab; label peringatan wajib tetap ada. Foto referensi TIDAK ditampilkan.
 - **Hasil uji (149 sampel, 1 foto/sampel, DINOv2-small, leave-one-out):** zona benar di tebakan termirip ±51% (37% bila Front yang sama dikecualikan), benar di antara 3 termirip ±71–78%; Fe & MgO jauh lebih baik dari tebakan rata-rata, **Ni TIDAK lebih baik dari tebakan buta** (jangan klaim Ni bisa diprediksi dari foto). Kemiripan ≥0,90 → zona benar 78%; 0,70–0,90 → ±45%. Label di app: ≥0,90 Sangat mirip, ≥0,80 Mirip, ≥0,70 Cukup mirip, <0,70 tidak ditampilkan (`TingkatMirip`).

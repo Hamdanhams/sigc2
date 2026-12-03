@@ -23,6 +23,7 @@ class Produksi extends Model
         'status_approval',
         'catatan_penolakan',
         'ditolak_oleh_jabatan',
+        'disetujui_wuh_oleh',
     ];
 
     protected $casts = [
@@ -60,6 +61,11 @@ class Produksi extends Model
     public function userPegawai()
     {
         return $this->belongsTo(UserPegawai::class);
+    }
+
+    public function wuhPenyetuju()
+    {
+        return $this->belongsTo(UserPegawai::class, 'disetujui_wuh_oleh');
     }
 
     public function details()

@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\PetaSebaranController;
 use App\Http\Controllers\Api\PetaBlockModelController;
 use App\Http\Controllers\Api\SectionDokumenController;
 use App\Http\Controllers\Api\ApprovalController;
+use App\Http\Controllers\Api\ArsipLaporanController;
 use App\Http\Controllers\Api\FsbsApprovalController;
 use App\Http\Controllers\Api\MyFsbsController;
 use App\Http\Controllers\Api\RekonsiliasiController;
@@ -115,6 +116,16 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/approval/fsbs/plots', [FsbsApprovalController::class, 'show']);
     Route::patch('/approval/fsbs/approve', [FsbsApprovalController::class, 'approve']);
     Route::patch('/approval/fsbs/reject', [FsbsApprovalController::class, 'reject']);
+
+    // Arsip Laporan: PDF Produksi & FSBS yang sudah disetujui (Pengawas & Work Unit Head)
+    Route::get('/arsip/produksi', [ArsipLaporanController::class, 'produksi']);
+    Route::get('/arsip/fsbs', [ArsipLaporanController::class, 'fsbs']);
+    Route::middleware('throttle:api-akun')->group(function () {
+        Route::get('/arsip/produksi/{id}/pdf', [ArsipLaporanController::class, 'pdfProduksi'])->whereNumber('id');
+        Route::get('/arsip/produksi/tanggal/{tanggal}/pdf', [ArsipLaporanController::class, 'pdfProduksiHarian'])
+            ->where('tanggal', '\d{4}-\d{2}-\d{2}');
+        Route::get('/arsip/fsbs/pdf', [ArsipLaporanController::class, 'pdfFsbs']);
+    });
 
     Route::post('/permintaan', [PermintaanController::class, 'store']);
     Route::get('/permintaan', [PermintaanController::class, 'index']);

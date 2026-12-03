@@ -9,9 +9,19 @@ use Barryvdh\DomPDF\Facade\Pdf;
 
 class ProduksiPdfService
 {
-    public function generate($produksiList, int $workUnitHeadId)
+    /**
+     * @param int|null $workUnitHeadId penanda tangan pilihan (ekspor admin). Null = Work Unit Head
+     *   yang menyetujui tiap laporan; laporan lama tanpa catatan memakai satu-satunya WUH bila
+     *   hanya ada satu, selain itu kolom tanda tangannya dikosongkan.
+     */
+    public function generate($produksiList, ?int $workUnitHeadId)
     {
-        $workUnitHead = UserPegawai::find($workUnitHeadId);
+        $pilihan = $workUnitHeadId ? UserPegawai::find($workUnitHeadId) : null;
+        $wuhTunggal = null;
+        if (!$workUnitHeadId) {
+            $semuaWuh = UserPegawai::where('jabatan', 'work_unit_head')->limit(2)->get();
+            $wuhTunggal = $semuaWuh->count() === 1 ? $semuaWuh->first() : null;
+        }
 
         $laporanData = [];
 
@@ -44,8 +54,12 @@ class ProduksiPdfService
                 $totalRitase += (float) ($detail->ritase ?? 0);
             }
 
+            $head = $workUnitHeadId ? $pilihan : ($produksi->wuhPenyetuju ?? $wuhTunggal);
+
             $laporanData[] = [
                 'produksi' => $produksi,
+                'workUnitHead' => $head,
+                'headTtd' => $this->getTtdBase64($head?->ttd),
                 'details' => $details,
                 'totalRitase' => $totalRitase,
                 'jamKerja' => JamKerjaShift::teksUntukShift((string) $produksi->shift),
@@ -54,12 +68,8 @@ class ProduksiPdfService
             ];
         }
 
-        $headTtd = $this->getTtdBase64($workUnitHead?->ttd);
-
         $pdf = Pdf::loadView('pdf.laporan-produksi', [
             'laporanData' => $laporanData,
-            'workUnitHead' => $workUnitHead,
-            'headTtd' => $headTtd,
             'tanggalCetak' => now('Asia/Makassar')->locale('id')->translatedFormat('d F Y'),
             'capDokumen' => CapDokumenService::teks(),
         ])->setPaper('a4', 'landscape');

@@ -24,7 +24,7 @@ class FsbsPdfService
         return CapDokumenService::ringkasBelumDisetujui($records);
     }
 
-    public function generate(string $frontInisial, string $tanggalMulai, string $tanggalSelesai, int $userPegawaiId)
+    public function generate(string $frontInisial, string $tanggalMulai, string $tanggalSelesai, ?int $userPegawaiId)
     {
         $front = Front::where('inisial', $frontInisial)->first();
         $userPegawai = UserPegawai::find($userPegawaiId);

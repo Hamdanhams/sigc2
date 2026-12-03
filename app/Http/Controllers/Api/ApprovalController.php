@@ -60,6 +60,8 @@ class ApprovalController extends Controller
             'status_approval' => $next,
             'catatan_penolakan' => null,
             'ditolak_oleh_jabatan' => null,
+            // Penanda tangan PDF = Work Unit Head yang menyetujui.
+            'disetujui_wuh_oleh' => $next === 'disetujui' ? $user->id : null,
         ]);
 
         return response()->json([

@@ -130,12 +130,12 @@
                 Mengetahui,<br>
                 Grade Control Work Unit Head
                 <br><br>
-                @if ($headTtd)
-                    <img src="{{ $headTtd }}" class="ttd-img"><br>
+                @if ($item['headTtd'])
+                    <img src="{{ $item['headTtd'] }}" class="ttd-img"><br>
                 @else
                     <br><br><br>
                 @endif
-                <strong>({{ $workUnitHead->nama ?? '.....................' }})</strong>
+                <strong>({{ $item['workUnitHead']->nama ?? '.....................' }})</strong>
             </td>
             <td class="signature-box">
                 Mengetahui,<br>
