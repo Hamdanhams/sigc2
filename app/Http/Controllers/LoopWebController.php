@@ -3,14 +3,37 @@
 namespace App\Http\Controllers;
 
 use App\Models\LoopSampel;
+use App\Services\GeolensLinkService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
-/** Halaman web GeoLens (/geolens). Pencocokan foto berjalan di browser; server hanya menyajikan halaman dan model. */
+/** Halaman web GeoLens (/geolens/{kode}). Pencocokan foto berjalan di browser; server hanya menyajikan halaman dan model. */
 class LoopWebController extends Controller
 {
-    public function halaman()
+    public function halaman(Request $request, GeolensLinkService $links, string $kode)
     {
-        return view('geolens', ['modelVersi' => LoopSampel::MODEL_VERSI]);
+        $link = $links->cariAktif($kode);
+
+        if (!$link) {
+            return $this->nonaktif();
+        }
+
+        $links->catatBuka($link, $request->userAgent());
+
+        // no-store: setelah link mati, halaman tidak boleh terbuka lagi dari simpanan browser.
+        // no-referrer: kode di alamat jangan ikut terkirim ke situs lain (CDN).
+        return response()
+            ->view('geolens', ['modelVersi' => LoopSampel::MODEL_VERSI])
+            ->header('Cache-Control', 'no-store, private')
+            ->header('Referrer-Policy', 'no-referrer');
+    }
+
+    /** Alamat tanpa kode, atau link yang salah, kedaluwarsa, maupun dimatikan. */
+    public function nonaktif()
+    {
+        return response()
+            ->view('geolens-nonaktif', [], 404)
+            ->header('Cache-Control', 'no-store, private');
     }
 
     /** Foto sampel referensi (hanya tampil saat pengguna menekan "Lihat foto referensi"). */

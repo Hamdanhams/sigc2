@@ -6,13 +6,15 @@ use Illuminate\Support\Facades\Route;
 // Halaman utama langsung ke panel admin.
 Route::redirect('/', '/admin');
 
-// GeoLens (dulu "Loop"), versi web: publik, tanpa login. Pencocokan foto jalan di browser.
+// GeoLens (dulu "Loop"), versi web: tanpa login, tetapi hanya lewat link berkode (diatur di admin
+// "Link GeoLens"). Pencocokan foto jalan di browser.
 // Endpoint DATA tetap /api/loop/sampel (dipakai aplikasi Flutter; jangan diganti).
-Route::get('/geolens', [LoopWebController::class, 'halaman'])->name('geolens');
+// Alamat tanpa kode ditutup permanen (termasuk alamat lama /loop).
+Route::get('/geolens', [LoopWebController::class, 'nonaktif'])->name('geolens');
+Route::get('/loop', [LoopWebController::class, 'nonaktif']);
 Route::get('/geolens/foto/{code}', [LoopWebController::class, 'foto'])
     ->where('code', '[A-Za-z0-9._-]+')->middleware('throttle:60,1');
 Route::get('/geolens/model/{versi}.onnx', [LoopWebController::class, 'model'])
     ->where('versi', '[A-Za-z0-9._-]+');
-
-// Alamat lama: arahkan ke GeoLens (tautan yang sudah beredar tetap jalan).
-Route::redirect('/loop', '/geolens', 301);
+Route::get('/geolens/{kode}', [LoopWebController::class, 'halaman'])
+    ->where('kode', '[A-Za-z0-9-]+')->middleware('throttle:60,1');

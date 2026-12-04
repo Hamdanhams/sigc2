@@ -19,11 +19,11 @@ class LoopSampelResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-magnifying-glass-circle';
 
-    protected static ?string $modelLabel = 'Sampel Loop';
+    protected static ?string $modelLabel = 'Sampel GeoLens';
 
-    protected static ?string $pluralModelLabel = 'Sampel Loop';
+    protected static ?string $pluralModelLabel = 'Sampel GeoLens';
 
-    protected static ?string $navigationLabel = 'Loop (Sampel Referensi)';
+    protected static ?string $navigationLabel = 'GeoLens';
 
     public static function form(Form $form): Form
     {
