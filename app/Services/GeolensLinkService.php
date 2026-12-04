@@ -17,11 +17,14 @@ class GeolensLinkService
             ?? GeolensLink::create(['jenis' => 'tim', 'kode' => $this->kodeTim()]);
     }
 
-    /** Alamat tim baru; yang lama langsung tidak berlaku (dipakai bila bocor). */
-    public function gantiLinkTim(): GeolensLink
+    /** Ubah akhiran alamat tim; alamat yang lama langsung tidak berlaku. */
+    public function ubahLinkTim(string $kode): GeolensLink
     {
         $link = $this->linkTim();
-        $link->update(['kode' => $this->kodeTim(), 'jumlah_dibuka' => 0, 'terakhir_dibuka' => null]);
+
+        if ($link->kode !== $kode) {
+            $link->update(['kode' => $kode, 'jumlah_dibuka' => 0, 'terakhir_dibuka' => null]);
+        }
 
         return $link;
     }
@@ -66,7 +69,8 @@ class GeolensLinkService
         $link->increment('jumlah_dibuka', 1, ['terakhir_dibuka' => now()]);
     }
 
-    private function kodeTim(): string
+    /** Akhiran acak untuk link tim (sulit ditebak). */
+    public function kodeTim(): string
     {
         return 'tim-' . Str::random(12);
     }
