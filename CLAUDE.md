@@ -71,6 +71,10 @@ Dokumen ini dibaca otomatis oleh Claude Code di setiap sesi. Berisi arsitektur, 
 - Keputusan user: Tamu melihat semua Front: Peta (polos, TANPA pin plot FSBS/Ni dan tanpa plot), Peta Block Model, Section, Rekonsiliasi, Arsip Laporan (tanpa tombol Bagikan), Komparator, GeoLens. TIDAK melihat Prediksi GC.
 - Flutter: `UserRole.tamu`. Setiap fitur baru: pastikan tidak muncul untuk Tamu (cek `!isPersonil`, yang juga mencakup Tamu).
 
+### Modul Serah Terima (2026-12 — antar shift, khusus Personil)
+- `GET /serah-terima` (`SerahTerimaService`): laporan Produksi tanggal hari ini & kemarin (WITA), semua Front, SEMUA status — tampil begitu terkirim tanpa menunggu persetujuan (keputusan user). Hanya baca; Produksi saja (bukan FSBS). Peran lain & Tamu 403.
+- Flutter: menu "Serah Terima" (`SerahTerimaScreen`); data terakhir & foto yang pernah dibuka tersimpan di HP, saat offline ditampilkan jam pengambilannya.
+
 ### Modul Prediksi GC (2026-12 — kesesuaian prediksi tim GC per bulan)
 - Tabel `prediksi_gcs` (`personil_id`, `bulan` = tanggal 1, `jumlah_data`, `jumlah_sesuai`; unik per personil+bulan). "Tidak sesuai" = data − sesuai (dihitung, tidak disimpan); persentase = sesuai ÷ data. Logika di `PrediksiGcService`; Filament "Prediksi GC".
 - API `GET /prediksi-gc?bulan=Y-m`: Personil hanya miliknya, Pengawas & WUH semua (persentase tertinggi di atas), Pengawas Senior 403 (keputusan user).
